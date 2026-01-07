@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Infinite Pong</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="game-container">
+            <h1><span class="infinite-text">Infinite</span> <span class="infinity-symbol">∞</span> <span class="pong-text">Pong</span></h1>
+            <div class="canvas-wrapper">
+                <canvas id="pongCanvas" width="800" height="400" aria-label="Jogo Pong">
+                    Seu navegador não suporta o elemento canvas. Atualize para uma versão mais recente.
+                </canvas>
+                <div class="streak-display" id="streakDisplay"></div>
+            </div>
+            <div class="score-board">
+                <p id="player1">Jogador 1: <span>0</span></p>
+                <p id="player2">Jogador 2: <span>0</span></p>
+            </div>
+        </div>
+
+        <div class="ranking-container">
+            <div class="ranking">
+                <h3>Top 10 Jogadores</h3>
+                <ul id="ranking-list">
+
+                </ul>
+                <div id="loading-ranking">
+                    <div class="loading-spinner"></div>
+                    Carregando...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializa o contexto de áudio assim que a página carrega
+        window.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        window.audioBuffers = {};
+        
+        // Função para carregar os sons
+        function loadSounds() {
+            const sounds = [
+                { id: 'confirm', url: 'assets/sounds/confirm.mp3' },
+                { id: 'move', url: 'assets/sounds/move3.mp3' },
+                { id: 'countdown', url: 'assets/sounds/countdown.mp3' },
+                { id: 'streak', url: 'assets/sounds/streak.mp3' },
+                { id: 'goal', url: 'assets/sounds/goal.mp3' },
+                { id: 'paddle-hit', url: 'assets/sounds/paddle.mp3' },
+                { id: 'wall-hit', url: 'assets/sounds/wall.mp3' }
+            ];
+            
+            return Promise.all(sounds.map(sound => {
+                return fetch(sound.url)
+                    .then(response => response.arrayBuffer())
+                    .then(arrayBuffer => window.audioContext.decodeAudioData(arrayBuffer))
+                    .then(audioBuffer => {
+                        window.audioBuffers[sound.id] = audioBuffer;
+                    })
+                    .catch(error => {
+                        console.error('Erro ao carregar som:', sound.id, error);
+                    });
+            }));
+        }
+        
+        // Carrega os sons antes do jogo iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSounds().then(() => {
+                console.log('Todos os sons foram carregados!');
+            });
+        });
+    </script>
+
+    <script src="game.js"></script>
+    
+    <script>
+        if (!sessionStorage.getItem('paginaRecarregada')) {
+            sessionStorage.setItem('paginaRecarregada', 'true');
+            setTimeout(() => {
+                window.location.reload();
+            }, 100);
+        } else {
+            sessionStorage.removeItem('paginaRecarregada');
+        }
+    </script>
+</body>
+</html>
